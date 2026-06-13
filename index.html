@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Bedside Bookshelf — Build Sheet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0f0e0c;
+    --bg2: #1a1814;
+    --bg3: #242118;
+    --wood: #c8872a;
+    --wood-light: #e8a84a;
+    --wood-pale: #f5d9a0;
+    --cream: #f0e8d8;
+    --muted: #6b6456;
+    --border: #2e2a22;
+    --green: #4caf78;
+    --red: #e05555;
+    --blue: #5b9bd5;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'Inter', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--cream);
+    font-family: var(--sans);
+    min-height: 100vh;
+    line-height: 1.6;
+  }
+
+  /* ── HEADER ── */
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 2rem 2rem 1.5rem;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1rem;
+  }
+
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: var(--wood);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+  }
+
+  h1 {
+    font-family: var(--mono);
+    font-size: clamp(1.4rem, 4vw, 2.2rem);
+    font-weight: 600;
+    color: var(--cream);
+    line-height: 1.1;
+  }
+
+  .header-meta {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-align: right;
+    line-height: 1.8;
+  }
+
+  .header-meta span { color: var(--wood-light); }
+
+  /* ── NAV TABS ── */
+  nav {
+    display: flex;
+    gap: 0;
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  nav::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 0.9rem 1.2rem;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 0.2s, border-color 0.2s;
+  }
+  .tab-btn:hover { color: var(--cream); }
+  .tab-btn.active { color: var(--wood-light); border-bottom-color: var(--wood); }
+
+  /* ── PANELS ── */
+  .panel { display: none; padding: 2rem; max-width: 960px; margin: 0 auto; }
+  .panel.active { display: block; }
+
+  /* ── SECTION LABELS ── */
+  .section-label {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--wood);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* ── OVERVIEW PANEL ── */
+  .overview-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 2rem;
+  }
+
+  .overview-cell {
+    background: var(--bg2);
+    padding: 1.25rem 1.5rem;
+  }
+
+  .overview-cell .label {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 0.3rem;
+  }
+
+  .overview-cell .value {
+    font-family: var(--mono);
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: var(--wood-light);
+  }
+
+  .overview-cell .sub {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 0.2rem;
+  }
+
+  /* ── DIAGRAM ── */
+  .diagram-wrap {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    overflow-x: auto;
+  }
+
+  /* ── EXPLODED VIEW ── */
+  .exploded-wrap {
+    position: relative;
+    width: 100%;
+    min-height: 420px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 2rem;
+  }
+
+  /* ── TABLES ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.82rem;
+    margin-bottom: 2rem;
+  }
+
+  thead th {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 0.6rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    white-space: nowrap;
+  }
+
+  tbody td {
+    padding: 0.65rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+
+  tbody tr:last-child td { border-bottom: none; }
+  tbody tr:hover td { background: var(--bg3); }
+
+  .mono { font-family: var(--mono); font-size: 0.78rem; }
+  .dim { font-family: var(--mono); color: var(--wood-light); font-size: 0.82rem; }
+  .cut-dim { font-family: var(--mono); color: var(--green); font-size: 0.82rem; }
+  .warn { font-family: var(--mono); color: var(--red); font-size: 0.78rem; }
+  .note-text { font-size: 0.78rem; color: var(--muted); }
+
+  /* ── BADGES ── */
+  .badge {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.06em;
+    padding: 2px 7px;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+  .b-struct { background: #1d3a2a; color: var(--green); }
+  .b-shelf  { background: #2e2010; color: var(--wood-light); }
+  .b-door   { background: #1a1f2e; color: var(--blue); }
+  .b-cut    { background: #2e1010; color: var(--red); }
+  .b-track  { background: #251a2e; color: #b07ed4; }
+  .b-spare  { background: var(--bg3); color: var(--muted); border: 1px solid var(--border); }
+
+  /* ── STEPS ── */
+  .steps { display: flex; flex-direction: column; gap: 1px; }
+
+  .step {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 1px;
+  }
+
+  .step-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.25rem;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .step-num {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    color: var(--wood);
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    width: 28px;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 3px;
+    flex-shrink: 0;
+  }
+
+  .step-title {
+    font-weight: 500;
+    font-size: 0.9rem;
+    flex: 1;
+  }
+
+  .step-planks {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: var(--muted);
+  }
+
+  .step-chevron {
+    color: var(--muted);
+    transition: transform 0.2s;
+    font-size: 0.8rem;
+  }
+
+  .step.open .step-chevron { transform: rotate(90deg); }
+
+  .step-body {
+    display: none;
+    padding: 0 1.25rem 1.25rem 3.75rem;
+    font-size: 0.85rem;
+    color: #c8bfb0;
+    line-height: 1.7;
+    border-top: 1px solid var(--border);
+    padding-top: 1rem;
+  }
+
+  .step.open .step-body { display: block; }
+
+  .step-body ul { padding-left: 1.2rem; margin-top: 0.5rem; }
+  .step-body li { margin-bottom: 0.35rem; }
+  .step-body .tip {
+    margin-top: 0.75rem;
+    padding: 0.6rem 0.9rem;
+    background: var(--bg3);
+    border-left: 2px solid var(--wood);
+    font-size: 0.78rem;
+    color: var(--muted);
+    border-radius: 0 3px 3px 0;
+  }
+  .step-body .tip strong { color: var(--wood-light); }
+
+  /* ── WARNINGS / NOTES ── */
+  .callout {
+    padding: 0.9rem 1.1rem;
+    border-radius: 5px;
+    font-size: 0.82rem;
+    margin-bottom: 1.25rem;
+    line-height: 1.6;
+  }
+  .callout.warn { background: #2e1010; border-left: 3px solid var(--red); color: #e8c0c0; }
+  .callout.info { background: #10201a; border-left: 3px solid var(--green); color: #b0d8c0; }
+  .callout.tip  { background: #1e1a0f; border-left: 3px solid var(--wood); color: var(--wood-pale); }
+  .callout strong { font-weight: 600; }
+
+  /* ── SHOPPING LIST ── */
+  .shop-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    margin-bottom: 2rem;
+  }
+
+  .shop-item {
+    background: var(--bg2);
+    padding: 1rem 1.25rem;
+  }
+
+  .shop-item .item-name {
+    font-weight: 500;
+    font-size: 0.88rem;
+    margin-bottom: 0.2rem;
+  }
+
+  .shop-item .item-spec {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-bottom: 0.4rem;
+  }
+
+  .shop-item .item-why {
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 1.5rem 2rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 1rem;
+    margin-top: 3rem;
+  }
+
+  footer p {
+    font-family: var(--mono);
+    font-size: 0.68rem;
+    color: var(--muted);
+  }
+
+  footer span { color: var(--wood); }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 600px) {
+    header { padding: 1.25rem 1rem 1rem; flex-direction: column; align-items: flex-start; }
+    .header-meta { text-align: left; }
+    nav { padding: 0 1rem; }
+    .panel { padding: 1.25rem 1rem; }
+    .overview-grid { grid-template-columns: 1fr; }
+    .step-body { padding-left: 1.25rem; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <div class="eyebrow">Build Sheet · Rev 1.0</div>
+    <h1>Bedside Bookshelf<br>with Sliding Door</h1>
+  </div>
+  <div class="header-meta">
+    Total planks: <span>16</span><br>
+    Cabinet: <span>506 × 456 × 307 mm</span><br>
+    Door type: <span>Sliding</span><br>
+    Material: <span>Partex laminated particleboard</span>
+  </div>
+</header>
+
+<nav>
+  <button class="tab-btn active" onclick="showTab('overview')">Overview</button>
+  <button class="tab-btn" onclick="showTab('cutlist')">Cut List</button>
+  <button class="tab-btn" onclick="showTab('assembly')">Assembly</button>
+  <button class="tab-btn" onclick="showTab('shopping')">Shopping</button>
+</nav>
+
+<!-- ══════════════════════════════════════════════════════ OVERVIEW -->
+<div class="panel active" id="panel-overview">
+
+  <div style="margin-bottom:2rem;margin-top:1rem">
+    <div class="section-label">Final dimensions</div>
+    <div class="overview-grid">
+      <div class="overview-cell">
+        <div class="label">Width</div>
+        <div class="value">506 mm</div>
+        <div class="sub">50.6 cm · driven by plank 10 (door)</div>
+      </div>
+      <div class="overview-cell">
+        <div class="label">Height</div>
+        <div class="value">456 mm</div>
+        <div class="sub">45.6 cm · driven by side walls (8 & 13)</div>
+      </div>
+      <div class="overview-cell">
+        <div class="label">Depth</div>
+        <div class="value">307 mm</div>
+        <div class="sub">30.7 cm · driven by side wall width</div>
+      </div>
+      <div class="overview-cell">
+        <div class="label">Interior width</div>
+        <div class="value">472 mm</div>
+        <div class="sub">47.2 cm · after subtracting both side walls (2 × 17mm)</div>
+      </div>
+      <div class="overview-cell">
+        <div class="label">Interior height</div>
+        <div class="value">422 mm</div>
+        <div class="sub">42.2 cm · after top (17mm) + bottom track (17mm)</div>
+      </div>
+      <div class="overview-cell">
+        <div class="label">Book capacity</div>
+        <div class="value">~25–35</div>
+        <div class="sub">across 3 shelf compartments</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section-label">Cabinet diagram</div>
+  <div class="diagram-wrap">
+    <svg width="100%" viewBox="0 0 700 420" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Front view and side profile diagrams of the bedside bookshelf">
+
+      <!-- GRID LINES subtle -->
+      <defs>
+        <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+          <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1e1b14" stroke-width="0.5"/>
+        </pattern>
+        <marker id="arr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+          <path d="M1 1L7 4L1 7" fill="none" stroke="#6b6456" stroke-width="1.5" stroke-linecap="round"/>
+        </marker>
+        <marker id="arr2" viewBox="0 0 8 8" refX="1" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+          <path d="M7 1L1 4L7 7" fill="none" stroke="#6b6456" stroke-width="1.5" stroke-linecap="round"/>
+        </marker>
+      </defs>
+      <rect width="700" height="420" fill="url(#grid)" rx="4"/>
+
+      <!-- ── FRONT VIEW ── -->
+      <text x="175" y="22" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#6b6456" letter-spacing="2">FRONT VIEW</text>
+
+      <!-- side walls -->
+      <rect x="50"  y="35" width="10" height="210" fill="#2a3a1a" stroke="#4caf78" stroke-width="0.8"/>
+      <rect x="290" y="35" width="10" height="210" fill="#2a3a1a" stroke="#4caf78" stroke-width="0.8"/>
+
+      <!-- top panel -->
+      <rect x="50" y="35" width="250" height="10" fill="#1a2e3a" stroke="#5b9bd5" stroke-width="0.8"/>
+
+      <!-- bottom panel -->
+      <rect x="50" y="235" width="250" height="10" fill="#1a2e3a" stroke="#5b9bd5" stroke-width="0.8"/>
+
+      <!-- back panel (shown as thin line) -->
+      <line x1="298" y1="35" x2="298" y2="245" stroke="#3a3530" stroke-width="1.5"/>
+
+      <!-- upper shelf (plank 5) at ~y=110 -->
+      <rect x="60" y="110" width="230" height="8" fill="#2e2010" stroke="#c8872a" stroke-width="0.8"/>
+
+      <!-- middle shelf (plank 11) at ~y=175 -->
+      <rect x="60" y="175" width="230" height="8" fill="#2e2010" stroke="#c8872a" stroke-width="0.8"/>
+
+      <!-- SLIDING DOOR: left half, shown half-open -->
+      <rect x="60" y="44" width="108" height="187" rx="1"
+            fill="#10182a" stroke="#5b9bd5" stroke-width="1" stroke-dasharray="5 3" opacity="0.9"/>
+      <text x="114" y="133" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#5b9bd5">DOOR</text>
+      <text x="114" y="145" text-anchor="middle" font-family="IBM Plex Mono" font-size="8" fill="#3a5a7a">(sliding)</text>
+      <!-- track lines -->
+      <line x1="60" y1="44"  x2="168" y2="44"  stroke="#5b9bd5" stroke-width="1" opacity="0.5"/>
+      <line x1="60" y1="231" x2="168" y2="231" stroke="#5b9bd5" stroke-width="1" opacity="0.5"/>
+
+      <!-- open shelf side: right -->
+      <rect x="170" y="44" width="119" height="187" fill="#12100c" stroke="#2e2a22" stroke-width="0.5" stroke-dasharray="3 3"/>
+      <text x="229" y="133" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#4b4036">OPEN</text>
+
+      <!-- vertical divider (plank 4) -->
+      <rect x="168" y="44" width="8" height="187" fill="#1e1a10" stroke="#6b6456" stroke-width="0.5"/>
+
+      <!-- bottom track strip -->
+      <rect x="50" y="245" width="250" height="8" fill="#18100a" stroke="#b07ed4" stroke-width="0.8"/>
+      <text x="175" y="260" text-anchor="middle" font-family="IBM Plex Mono" font-size="8" fill="#b07ed4">TRACK STRIP (plank 3)</text>
+
+      <!-- LABELS LEFT -->
+      <text x="43" y="40"  text-anchor="end" font-family="IBM Plex Mono" font-size="8" fill="#4caf78">TOP (15)</text>
+      <text x="43" y="64"  text-anchor="end" font-family="IBM Plex Mono" font-size="8" fill="#4caf78">SIDE (8)</text>
+      <text x="43" y="115" text-anchor="end" font-family="IBM Plex Mono" font-size="8" fill="#c8872a">SHF (5)</text>
+      <text x="43" y="180" text-anchor="end" font-family="IBM Plex Mono" font-size="8" fill="#c8872a">SHF (11)</text>
+      <text x="43" y="242" text-anchor="end" font-family="IBM Plex Mono" font-size="8" fill="#5b9bd5">BOT (14)</text>
+
+      <!-- dim arrows width -->
+      <line x1="50" y1="285" x2="300" y2="285" stroke="#3a3530" stroke-width="0.8" marker-end="url(#arr)" marker-start="url(#arr2)"/>
+      <text x="175" y="297" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#6b6456">506 mm</text>
+
+      <!-- dim arrows height -->
+      <line x1="22" y1="35" x2="22" y2="245" stroke="#3a3530" stroke-width="0.8" marker-end="url(#arr)" marker-start="url(#arr2)"/>
+      <text x="14" y="143" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#6b6456" transform="rotate(-90,14,143)">456 mm</text>
+
+      <!-- ── SIDE PROFILE ── -->
+      <text x="530" y="22" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="#6b6456" letter-spacing="2">SIDE PROFILE</text>
+
+      <!-- side wall seen from side (depth = 307mm, scale ~0.55) -->
+      <rect x="410" y="35" width="10" height="210" fill="#2a3a1a" stroke="#4caf78" stroke-width="0.8"/>
+      <rect x="640" y="35" width="10" height="210" fill="#1e2e12" stroke="#4caf78" stroke-width="0.8" opacity="0.5"/>
+      <!-- top -->
+      <rect x="410" y="35" width="240" height="10" fill="#1a2e3a" stroke="#5b9bd5" stroke-width="0.8"/>
+      <!-- bottom -->
+      <rect x="410" y="235" width="240" height="10" fill="#1a2e3a" stroke="#5b9bd5" stroke-width="0.8"/>
+      <!-- back panel -->
+      <rect x="638" y="35" width="10" height="210" fill="#252015" stroke="#3a3530" stroke-width="0.8"/>
+      <!-- shelves (depth view) -->
+      <rect x="410" y="110" width="228" height="7" fill="#2e2010" stroke="#c8872a" stroke-width="0.8"/>
+      <rect x="410" y="175" width="228" height="7" fill="#2e2010" stroke="#c8872a" stroke-width="0.8"/>
+      <!-- door depth indicator -->
+      <rect x="410" y="44" width="10" height="187" fill="#10182a" stroke="#5b9bd5" stroke-width="0.8" stroke-dasharray="4 2"/>
+      <!-- track bottom -->
+      <rect x="410" y="245" width="228" height="8" fill="#18100a" stroke="#b07ed4" stroke-width="0.8"/>
+      <!-- bottom track -->
+
+      <!-- depth arrow -->
+      <line x1="410" y1="310" x2="648" y2="310" stroke="#3a3530" stroke-width="0.8" marker-end="url(#arr)" marker-start="url(#arr2)"/>
+      <text x="529" y="322" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" fill="#6b6456">307 mm deep</text>
+
+      <!-- back label -->
+      <text x="655" y="143" font-family="IBM Plex Mono" font-size="8" fill="#6b6456">BACK (16)</text>
+
+      <!-- COMPARTMENT LABELS -->
+      <text x="175" y="85" text-anchor="middle" font-family="IBM Plex Mono" font-size="8" fill="#3a4830">compartment A</text>
+      <text x="175" y="148" text-anchor="middle" font-family="IBM Plex Mono" font-size="8" fill="#3a4830">compartment B</text>
+      <text x="175" y="210" text-anchor="middle" font-family="IBM Plex Mono" font-size="8" fill="#3a4830">compartment C</text>
+
+      <!-- SHELF SPACING CALLOUT -->
+      <line x1="315" y1="44" x2="360" y2="44" stroke="#3a3530" stroke-width="0.5"/>
+      <line x1="315" y1="110" x2="360" y2="110" stroke="#3a3530" stroke-width="0.5"/>
+      <line x1="315" y1="175" x2="360" y2="175" stroke="#3a3530" stroke-width="0.5"/>
+      <line x1="315" y1="235" x2="360" y2="235" stroke="#3a3530" stroke-width="0.5"/>
+      <line x1="358" y1="44" x2="358" y2="110" stroke="#3a3530" stroke-width="0.8" marker-end="url(#arr)" marker-start="url(#arr2)"/>
+      <text x="365" y="81" font-family="IBM Plex Mono" font-size="8" fill="#6b6456">~210mm</text>
+      <line x1="358" y1="118" x2="358" y2="175" stroke="#3a3530" stroke-width="0.8" marker-end="url(#arr)" marker-start="url(#arr2)"/>
+      <text x="365" y="150" font-family="IBM Plex Mono" font-size="8" fill="#6b6456">~185mm</text>
+      <line x1="358" y1="183" x2="358" y2="235" stroke="#3a3530" stroke-width="0.8" marker-end="url(#arr)" marker-start="url(#arr2)"/>
+      <text x="365" y="213" font-family="IBM Plex Mono" font-size="8" fill="#6b6456">~170mm</text>
+
+    </svg>
+  </div>
+
+  <div class="section-label">Key decisions</div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);border:1px solid var(--border);border-radius:6px;overflow:hidden;margin-bottom:2rem">
+    <div style="background:var(--bg2);padding:1rem 1.25rem">
+      <div style="font-size:0.78rem;color:var(--muted);margin-bottom:0.3rem;font-family:var(--mono);font-size:0.65rem;letter-spacing:0.1em;text-transform:uppercase">Door type</div>
+      <div style="font-weight:500;margin-bottom:0.25rem">Sliding, single panel</div>
+      <div style="font-size:0.78rem;color:var(--muted)">Covers left half. Slides right to reveal. Never swings into the bed.</div>
+    </div>
+    <div style="background:var(--bg2);padding:1rem 1.25rem">
+      <div style="font-size:0.78rem;color:var(--muted);margin-bottom:0.3rem;font-family:var(--mono);font-size:0.65rem;letter-spacing:0.1em;text-transform:uppercase">Hinge side</div>
+      <div style="font-weight:500;margin-bottom:0.25rem">Right-side bed placement</div>
+      <div style="font-size:0.78rem;color:var(--muted)">Open shelf faces you as you reach right from bed. Door slides to the right.</div>
+    </div>
+    <div style="background:var(--bg2);padding:1rem 1.25rem">
+      <div style="font-size:0.78rem;color:var(--muted);margin-bottom:0.3rem;font-family:var(--mono);font-size:0.65rem;letter-spacing:0.1em;text-transform:uppercase">Top panel</div>
+      <div style="font-weight:500;margin-bottom:0.25rem">Plank 15 trimmed to depth</div>
+      <div style="font-size:0.78rem;color:var(--muted)">Original plank 14 too short at 40.5cm. Plank 15 at 50.4cm covers full width.</div>
+    </div>
+    <div style="background:var(--bg2);padding:1rem 1.25rem">
+      <div style="font-size:0.78rem;color:var(--muted);margin-bottom:0.3rem;font-family:var(--mono);font-size:0.65rem;letter-spacing:0.1em;text-transform:uppercase">Joint method</div>
+      <div style="font-weight:500;margin-bottom:0.25rem">Top & bottom external</div>
+      <div style="font-size:0.78rem;color:var(--muted)">Top and bottom panels rest ON the side walls. Internal shelves slot between walls.</div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ══════════════════════════════════════════════════════ CUT LIST -->
+<div class="panel" id="panel-cutlist">
+
+  <div class="callout info" style="margin-top:1rem">
+    <strong>Green dimensions = cut required.</strong> Measure twice, cut once. All cuts are straight crosscuts unless noted. Trim with the finished (laminate) face up to avoid chipping.
+  </div>
+
+  <div class="callout warn">
+    <strong>Particleboard warning:</strong> Never screw into the raw edge of particleboard — it will split. Always drill a pilot hole 2mm smaller than your screw diameter before driving any screw.
+  </div>
+
+  <div class="section-label" style="margin-top:1.5rem">Structural panels</div>
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Role</th>
+        <th>Original size</th>
+        <th>Cut to</th>
+        <th>Cut?</th>
+        <th>Notes</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="mono">15</td>
+        <td><span class="badge b-struct">Top panel</span></td>
+        <td class="dim">504 × 365mm</td>
+        <td class="cut-dim">504 × 307mm</td>
+        <td><span class="badge b-cut">Trim depth</span></td>
+        <td class="note-text">Trim depth from 365 → 307mm. Sits ON TOP of side walls. Full width no cut needed.</td>
+      </tr>
+      <tr>
+        <td class="mono">8</td>
+        <td><span class="badge b-struct">Left side wall</span></td>
+        <td class="dim">456 × 307mm</td>
+        <td class="cut-dim">No cut</td>
+        <td>—</td>
+        <td class="note-text">Perfect as-is. Full cabinet height. 307mm becomes the depth.</td>
+      </tr>
+      <tr>
+        <td class="mono">13</td>
+        <td><span class="badge b-struct">Right side wall</span></td>
+        <td class="dim">456 × 307mm</td>
+        <td class="cut-dim">No cut</td>
+        <td>—</td>
+        <td class="note-text">Identical to plank 8. Matched pair.</td>
+      </tr>
+      <tr>
+        <td class="mono">16</td>
+        <td><span class="badge b-struct">Back panel</span></td>
+        <td class="dim">456 × 303mm</td>
+        <td class="cut-dim">422 × 303mm</td>
+        <td><span class="badge b-cut">Trim height</span></td>
+        <td class="note-text">Sits between side walls. Height: 456 − 17(top) − 17(bottom) = 422mm. Width fine at 303mm (fits between 307mm walls with 4mm gap — screw from outside).</td>
+      </tr>
+      <tr>
+        <td class="mono">14</td>
+        <td><span class="badge b-struct">Bottom panel</span></td>
+        <td class="dim">405 × 389mm</td>
+        <td class="cut-dim">472 × 307mm</td>
+        <td><span class="badge b-cut">⚠️ See note</span></td>
+        <td class="note-text"><strong style="color:var(--red)">Plank 14 is only 405mm long — interior width needs 472mm.</strong> Use plank 14 as the bottom and fill the 67mm gap with a strip cut from plank 3. Or simply let the bottom panel sit ON the side walls (same as top) — then 405mm long is fine, no cut needed for length, just trim depth to 307mm.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="section-label">Shelves & divider</div>
+  <table>
+    <thead>
+      <tr><th>#</th><th>Role</th><th>Original size</th><th>Cut to</th><th>Notes</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="mono">5</td>
+        <td><span class="badge b-shelf">Upper shelf</span></td>
+        <td class="dim">509 × 203mm</td>
+        <td class="cut-dim">472 × 203mm</td>
+        <td class="note-text">Trim length to 472mm to fit between side walls. Sits at ~210mm from top.</td>
+      </tr>
+      <tr>
+        <td class="mono">11</td>
+        <td><span class="badge b-shelf">Middle shelf</span></td>
+        <td class="dim">504 × 197mm</td>
+        <td class="cut-dim">472 × 197mm</td>
+        <td class="note-text">Trim length to 472mm. Sits at ~175mm from top (or ~65mm above bottom).</td>
+      </tr>
+      <tr>
+        <td class="mono">4</td>
+        <td><span class="badge b-shelf">Vertical divider</span></td>
+        <td class="dim">305 × 305mm</td>
+        <td class="cut-dim">422 × 305mm</td>
+        <td class="note-text"><strong style="color:var(--red)">305mm height is too short</strong> — interior height is 422mm. Use plank 6 (305 × 210) stacked with plank 12 (307 × 204) as two-piece divider, OR use plank 4 as a partial divider at lower half only. Full-height divider from a single plank not achievable without cutting plank 1.</td>
+      </tr>
+      <tr>
+        <td class="mono">4 alt</td>
+        <td><span class="badge b-shelf">Divider option B</span></td>
+        <td class="dim">—</td>
+        <td class="cut-dim">Cut from plank 1</td>
+        <td class="note-text">Plank 1 is 853mm long — cut a 422 × 170mm strip from it for a proper full-height divider. Remaining 431mm of plank 1 still usable as a top tray.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="section-label">Door & track</div>
+  <table>
+    <thead>
+      <tr><th>#</th><th>Role</th><th>Original size</th><th>Cut to</th><th>Notes</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="mono">10</td>
+        <td><span class="badge b-door">Sliding door</span></td>
+        <td class="dim">506 × 255mm</td>
+        <td class="cut-dim">506 × 412mm</td>
+        <td class="note-text"><strong style="color:var(--red)">Width is fine at 506mm — it slides across the full cabinet width</strong>, meaning it can cover either half. Height: interior 422mm minus 5mm top track − 5mm bottom track = 412mm. This is the correct sliding door height.</td>
+      </tr>
+      <tr>
+        <td class="mono">3</td>
+        <td><span class="badge b-track">Bottom track strip</span></td>
+        <td class="dim">1015 × 139mm</td>
+        <td class="cut-dim">Cut two pieces: 506 × 20mm</td>
+        <td class="note-text">Cut two 506mm strips from the long plank. These form the bottom sliding channel. Router a 5mm groove down the centre of each, or buy plastic track instead.</td>
+      </tr>
+      <tr>
+        <td class="mono">2</td>
+        <td><span class="badge b-track">Top track strip</span></td>
+        <td class="dim">509 × 137mm</td>
+        <td class="cut-dim">506 × 30mm strip</td>
+        <td class="note-text">Cut a 506mm × 30mm strip for the top track. Same groove routed in it. Or use bought plastic sliding door track screwed to underside of top panel — much easier.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="section-label">Spare planks</div>
+  <table>
+    <thead>
+      <tr><th>#</th><th>Size</th><th>Suggested use</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="mono">1</td><td class="dim">853 × 230mm</td><td class="note-text">Cut divider strip from it (see above). Remaining ~430mm = bedside tray extension on top.</td></tr>
+      <tr><td class="mono">6</td><td class="dim">305 × 210mm</td><td class="note-text">Extra shelf inside door compartment, or lower half of vertical divider.</td></tr>
+      <tr><td class="mono">7</td><td class="dim">510 × 205mm</td><td class="note-text">Fourth shelf if you want more compartments, or spare.</td></tr>
+      <tr><td class="mono">9</td><td class="dim">515 × 59mm</td><td class="note-text">Narrow strip — door handle backing, or glue to door front as grip.</td></tr>
+      <tr><td class="mono">12</td><td class="dim">307 × 204mm</td><td class="note-text">Upper half of two-piece vertical divider (pairs with plank 6).</td></tr>
+    </tbody>
+  </table>
+
+</div>
+
+<!-- ══════════════════════════════════════════════════════ ASSEMBLY -->
+<div class="panel" id="panel-assembly">
+
+  <div class="callout tip" style="margin-top:1rem">
+    <strong>Golden rule:</strong> Dry-fit every piece before drilling a single screw. Lay everything out on the floor in position and confirm it all sits correctly first.
+  </div>
+
+  <div class="section-label" style="margin-top:1.5rem">Assembly order</div>
+  <div class="steps">
+
+    <div class="step open">
+      <div class="step-header" onclick="toggleStep(this)">
+        <div class="step-num">01</div>
+        <div class="step-title">Make all your cuts</div>
+        <div class="step-planks">Planks: 15, 16, 5, 11, 10, 3, 2, 1</div>
+        <div class="step-chevron">▶</div>
+      </div>
+      <div class="step-body">
+        Before any assembly, complete all cuts in this order:
+        <ul>
+          <li>Plank 15 (top): trim depth from 365mm → 307mm</li>
+          <li>Plank 16 (back): trim height from 456mm → 422mm</li>
+          <li>Plank 5 (upper shelf): trim length from 509mm → 472mm</li>
+          <li>Plank 11 (middle shelf): trim length from 504mm → 472mm</li>
+          <li>Plank 10 (door): already 506mm wide ✓ — no width cut. Height as-is at 255mm is too short — you'll need to confirm if using as a full-height door or half-height door</li>
+          <li>Plank 1 (divider strip): cut a 422 × 170mm strip for the vertical divider</li>
+          <li>Plank 3 (track): cut two 506mm lengths</li>
+        </ul>
+        <div class="tip"><strong>Tip:</strong> Cut with the laminate face UP on a circular saw to minimise chipping on the visible surface. Use masking tape along the cut line.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-header" onclick="toggleStep(this)">
+        <div class="step-num">02</div>
+        <div class="step-title">Attach bottom track strip</div>
+        <div class="step-planks">Planks: 3 (cut strip)</div>
+        <div class="step-chevron">▶</div>
+      </div>
+      <div class="step-body">
+        The bottom track strip goes down first, before the side walls, so you can screw up through it easily.
+        <ul>
+          <li>Lay one of your 506mm strips from plank 3 flat on the floor</li>
+          <li>If routing your own groove: cut a 5mm wide × 5mm deep channel down the centre, running the full 506mm length</li>
+          <li>If using bought plastic track: skip routing and just screw the plastic track to this strip later</li>
+          <li>Set this strip aside — it will become the floor of the cabinet</li>
+        </ul>
+        <div class="tip"><strong>Easier alternative:</strong> Buy a 500mm plastic sliding door track set from a hardware store (~£4). It comes with top and bottom channels ready to screw in — no routing needed at all.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-header" onclick="toggleStep(this)">
+        <div class="step-num">03</div>
+        <div class="step-title">Stand up the side walls</div>
+        <div class="step-planks">Planks: 8 (left wall), 13 (right wall)</div>
+        <div class="step-chevron">▶</div>
+      </div>
+      <div class="step-body">
+        <ul>
+          <li>Stand plank 8 and plank 13 upright, parallel, 472mm apart (interior width)</li>
+          <li>The 307mm dimension faces front-to-back (this is the depth)</li>
+          <li>Clamp or have someone hold them while you work</li>
+          <li>Drill pilot holes and screw the bottom track strip to the underside of both side walls — 2 screws per side</li>
+        </ul>
+        <div class="tip"><strong>Check square:</strong> Measure diagonally corner to corner in both directions — if both measurements are equal, the cabinet is square. Do this before any glue sets.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-header" onclick="toggleStep(this)">
+        <div class="step-num">04</div>
+        <div class="step-title">Fit the back panel</div>
+        <div class="step-planks">Plank: 16</div>
+        <div class="step-chevron">▶</div>
+      </div>
+      <div class="step-body">
+        The back panel is what stops the cabinet from racking (wobbling side to side) — it's critical.
+        <ul>
+          <li>Slot plank 16 (422 × 303mm) between the two side walls at the rear</li>
+          <li>It should sit flush with the back edges of both side walls</li>
+          <li>Drill pilot holes and screw through the side walls into the back panel edges — 3 screws per side</li>
+          <li>Apply a thin bead of wood glue on each joint before screwing for extra rigidity</li>
+        </ul>
+        <div class="tip"><strong>Re-check square</strong> after fitting the back panel. The cabinet should now feel solid and not twist.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-header" onclick="toggleStep(this)">
+        <div class="step-num">05</div>
+        <div class="step-title">Fit the bottom panel</div>
+        <div class="step-planks">Plank: 14</div>
+        <div class="step-chevron">▶</div>
+      </div>
+      <div class="step-body">
+        <ul>
+          <li>Rest plank 14 on top of the bottom track strip, between the side walls</li>
+          <li>If it doesn't reach the full 472mm interior width, fill the gap with a strip cut from plank 3</li>
+          <li>Alternatively, let it sit ON the side walls (like the top panel) — this is structurally fine and avoids the gap problem</li>
+          <li>Screw through the side walls into the bottom panel — 2 screws per side</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-header" onclick="toggleStep(this)">
+        <div class="step-num">06</div>
+        <div class="step-title">Add the internal shelves</div>
+        <div class="step-planks">Planks: 5 (upper), 11 (middle)</div>
+        <div class="step-chevron">▶</div>
+      </div>
+      <div class="step-body">
+        <ul>
+          <li>Mark the shelf positions on the inside of both side walls before inserting — use a spirit level or measure from both sides to keep them level</li>
+          <li>Upper shelf (plank 5): position approximately 210mm from the top panel underside</li>
+          <li>Middle shelf (plank 11): position approximately 185mm below the upper shelf</li>
+          <li>Screw through the side walls into each shelf end — 2 screws per side per shelf</li>
+          <li>Or use shelf pins (small metal pins in pre-drilled holes) if you want adjustable shelves later</li>
+        </ul>
+        <div class="tip"><strong>Shelf pin tip:</strong> Drill a row of 5mm holes at 32mm spacing on the inside face of each side wall before assembly — this gives you adjustable shelf positions forever, no extra screws needed.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-header" onclick="toggleStep(this)">
+        <div class="step-num">07</div>
+        <div class="step-title">Install the vertical divider</div>
+        <div class="step-planks">Plank: 1 (cut strip) or planks 6 + 12</div>
+        <div class="step-chevron">▶</div>
+      </div>
+      <div class="step-body">
+        The vertical divider separates the door side (left) from the open shelf side (right).
+        <ul>
+          <li>Position it at approximately 253mm from the left side wall (halfway)</li>
+          <li>It runs from the underside of the top panel down to the bottom panel</li>
+          <li>Screw through the top panel down into the divider, and up through the bottom panel</li>
+          <li>The sliding door track also helps lock the divider in place</li>
+        </ul>
+        <div class="tip"><strong>The divider also acts as the door stop</strong> — when the door slides left to close, it rests against the left side wall. When it slides right to open, it can rest against or behind the divider.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-header" onclick="toggleStep(this)">
+        <div class="step-num">08</div>
+        <div class="step-title">Attach the top panel</div>
+        <div class="step-planks">Plank: 15 (trimmed to 504 × 307mm)</div>
+        <div class="step-chevron">▶</div>
+      </div>
+      <div class="step-body">
+        <ul>
+          <li>Lay plank 15 across the top of both side walls</li>
+          <li>Centre it left-to-right — it should be flush with the outside of both walls</li>
+          <li>Screw down through the top panel into the side wall tops — 2 screws per side</li>
+          <li>Also screw into the top of the back panel and the top of the vertical divider</li>
+          <li>Attach the top track channel to the underside of the top panel before fitting (easier to do this before it's screwed down)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-header" onclick="toggleStep(this)">
+        <div class="step-num">09</div>
+        <div class="step-title">Fit the sliding door</div>
+        <div class="step-planks">Plank: 10</div>
+        <div class="step-chevron">▶</div>
+      </div>
+      <div class="step-body">
+        Sliding doors are installed by dropping into the top track first, then swinging the bottom into the lower track:
+        <ul>
+          <li>Tilt the door panel (plank 10) at an angle and slide the top edge up into the top channel</li>
+          <li>The top channel must be deep enough to accept the door fully (at least 10mm deep)</li>
+          <li>Once top is in, push the bottom of the door toward the cabinet and drop it into the bottom track</li>
+          <li>Test the slide — it should move smoothly with no binding</li>
+          <li>Add a small finger pull (a wooden knob, leather tab, or routed notch) to make it easy to slide</li>
+        </ul>
+        <div class="tip"><strong>If the door binds:</strong> Sand a thin amount off the door top or bottom edge. Particleboard swells slightly with humidity — leave 1–2mm clearance in the track.</div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div class="step-header" onclick="toggleStep(this)">
+        <div class="step-num">10</div>
+        <div class="step-title">Finishing touches</div>
+        <div class="step-planks">Edge banding, handles, levelling feet</div>
+        <div class="step-chevron">▶</div>
+      </div>
+      <div class="step-body">
+        <ul>
+          <li><strong>Edge banding:</strong> Apply iron-on laminate edge tape to all visible raw particleboard edges (top panel front edge, shelf front edges, side wall top edges). Match the wood grain colour. Iron on, trim with a utility knife, sand smooth.</li>
+          <li><strong>Levelling feet:</strong> Screw four small plastic or rubber feet to the corners of the bottom. Keeps the cabinet off the floor and protects against damp.</li>
+          <li><strong>Plank 1 tray:</strong> The remaining piece of plank 1 (after cutting the divider strip) can sit on top as an extended bedside tray — giving you extra surface for lamp, phone, water glass.</li>
+          <li><strong>Bug seal:</strong> The sliding door creates a very good seal. For extra protection, stick a thin foam draught-seal strip along the door edges where it meets the cabinet frame.</li>
+        </ul>
+        <div class="tip"><strong>You're done.</strong> Load the open side with your current read. Everything else goes behind the door, bug-free.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════ SHOPPING -->
+<div class="panel" id="panel-shopping">
+
+  <div class="callout tip" style="margin-top:1rem">
+    All items available at any hardware store (B&Q, Screwfix, Toolstation). Total estimated cost: <strong style="color:var(--wood-light)">£15–25</strong> depending on whether you buy plastic sliding track or route your own.
+  </div>
+
+  <div class="section-label" style="margin-top:1.5rem">What to buy</div>
+  <div class="shop-grid">
+    <div class="shop-item">
+      <div class="item-name">Sliding door track set</div>
+      <div class="item-spec">500mm, plastic, top + bottom</div>
+      <div class="item-why">Easiest option — no routing. Just screw in. ~£4–8. Search "cabinet sliding door track 500mm".</div>
+    </div>
+    <div class="shop-item">
+      <div class="item-name">Wood screws</div>
+      <div class="item-spec">3.5 × 35mm, countersunk, ~50 pack</div>
+      <div class="item-why">For all joints. Countersunk so heads sit flush. Don't use longer than 35mm into particleboard.</div>
+    </div>
+    <div class="shop-item">
+      <div class="item-name">Wood glue (PVA)</div>
+      <div class="item-spec">250ml bottle</div>
+      <div class="item-why">Apply to every joint before screwing. Dramatically increases rigidity of particleboard joints.</div>
+    </div>
+    <div class="shop-item">
+      <div class="item-name">Edge banding tape</div>
+      <div class="item-spec">Iron-on, wood grain, 22mm wide × 5m roll</div>
+      <div class="item-why">Covers raw chipboard edges. Match to your plank colour (teak/oak grain). ~£5 a roll.</div>
+    </div>
+    <div class="shop-item">
+      <div class="item-name">Drill bits</div>
+      <div class="item-spec">3mm HSS pilot bit + countersink bit</div>
+      <div class="item-why">Always pre-drill into particleboard edges or it splits. 3mm pilot for 3.5mm screws.</div>
+    </div>
+    <div class="shop-item">
+      <div class="item-name">Rubber levelling feet</div>
+      <div class="item-spec">25mm diameter, self-adhesive × 4</div>
+      <div class="item-why">Keeps cabinet off floor, protects laminate, stops sliding. ~£2.</div>
+    </div>
+    <div class="shop-item">
+      <div class="item-name">Foam draught strip</div>
+      <div class="item-spec">Self-adhesive, 6mm × 3mm × 2m</div>
+      <div class="item-why">Stick around door frame opening to seal against bugs when door is closed. ~£2.</div>
+    </div>
+    <div class="shop-item">
+      <div class="item-name">Corner brackets (optional)</div>
+      <div class="item-spec">25mm L-brackets × 8</div>
+      <div class="item-why">Extra reinforcement at top and bottom corners if you want maximum rigidity. ~£3.</div>
+    </div>
+  </div>
+
+  <div class="section-label">Tools you'll need</div>
+  <table>
+    <thead><tr><th>Tool</th><th>Used for</th><th>If you don't have one</th></tr></thead>
+    <tbody>
+      <tr><td>Cordless drill</td><td>Pilot holes + driving screws</td><td class="note-text">Essential. Borrow or buy (~£25 basic)</td></tr>
+      <tr><td>Hand saw or circular saw</td><td>Trimming planks to length</td><td class="note-text">Many timber yards will cut to size for free or small fee if you bring measurements</td></tr>
+      <tr><td>Tape measure</td><td>Everything</td><td class="note-text">Essential</td></tr>
+      <tr><td>Set square / try square</td><td>Checking 90° angles</td><td class="note-text">Use a book corner in a pinch</td></tr>
+      <tr><td>Spirit level</td><td>Shelf positions</td><td class="note-text">Use a spirit level app on your phone</td></tr>
+      <tr><td>Clamps × 2</td><td>Holding pieces while glue dries</td><td class="note-text">Use masking tape or have someone hold</td></tr>
+      <tr><td>Utility knife</td><td>Trimming edge banding</td><td class="note-text">Any sharp knife works</td></tr>
+      <tr><td>Clothes iron</td><td>Applying edge banding tape</td><td class="note-text">Any household iron on medium heat</td></tr>
+    </tbody>
+  </table>
+
+</div>
+
+<footer>
+  <p>Bedside Bookshelf · Build Sheet Rev 1.0 · <span>16 planks · Partex laminated particleboard</span></p>
+  <p>506 × 456 × 307 mm · Sliding door · Right-side bed placement</p>
+</footer>
+
+<script>
+  function showTab(id) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById('panel-' + id).classList.add('active');
+    event.target.classList.add('active');
+  }
+
+  function toggleStep(header) {
+    const step = header.parentElement;
+    step.classList.toggle('open');
+  }
+</script>
+</body>
+</html>
